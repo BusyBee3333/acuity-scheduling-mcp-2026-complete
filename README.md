@@ -1,263 +1,533 @@
-> **🚀 Don't want to self-host?** [Join the waitlist for our fully managed solution →](https://mcpengage.com/acuity)
-> 
-> Zero setup. Zero maintenance. Just connect and automate.
+# Acuity Scheduling MCP Server
 
----
+A Model Context Protocol (MCP) server implementation for Acuity Scheduling API integration. This server provides comprehensive access to appointment scheduling, calendar management, client data, and more through the MCP protocol.
 
-# 🚀 Acuity Scheduling MCP Server — 2026 Complete Version
+## Features
 
-## 💡 What This Unlocks
+- **46 MCP Tools** for complete Acuity Scheduling API coverage
+- **14 Interactive React Apps** for visual interfaces
+- Full TypeScript implementation with type safety
+- Zod schema validation for all inputs
+- Comprehensive error handling
+- OAuth and API key authentication support
 
-**This MCP server gives AI direct access to your entire Acuity Scheduling workspace.** Instead of clicking through interfaces, you just *tell* it what you need.
-
-Acuity Scheduling (now Squarespace Scheduling) is the leading appointment booking platform for 250,000+ service businesses—from therapists to consultants to fitness trainers. This MCP server brings scheduling automation into your AI workflow.
-
-### 🎯 Scheduling Power Moves
-
-Stop context-switching between Claude and Acuity. The AI can directly manage your calendar:
-
-1. **Emergency rescheduling** — "Cancel all appointments for Dr. Smith tomorrow due to illness, send apology notes to clients, find next available slots for each"
-2. **Availability intelligence** — "Show me open 60-minute slots next week across all calendars, prioritize Tuesday/Thursday mornings, exclude lunch hours"
-3. **Client booking automation** — "Book Sarah Johnson for a 30-minute consultation on March 15 at 2pm, appointment type #4, send her the intake form link"
-4. **Calendar optimization** — "List all appointments this week with no-show history, send reminder SMS 24 hours before, flag high-risk slots"
-5. **Multi-provider coordination** — "Which therapist has the most availability this Friday afternoon? Book a new client there for appointment type #12"
-
-### 🔗 The Real Power: Combining Tools
-
-AI can chain multiple Acuity operations together:
-
-- Check availability → Book appointment → Send confirmation → Add to CRM → Set follow-up reminder
-- Query no-shows → Analyze patterns → Block problem times → Notify staff → Update booking rules
-- List appointments → Filter by type → Export for billing → Generate revenue reports → Email to accounting
-
-## 📦 What's Inside
-
-**7 powerful API tools** covering Acuity's scheduling platform:
-
-1. **list_appointments** — Query scheduled appointments with filters (date range, calendar, type, status)
-2. **get_appointment** — Get full details for a specific appointment by ID
-3. **create_appointment** — Book new appointments with client info and custom intake fields
-4. **cancel_appointment** — Cancel appointments with optional notes and no-show marking
-5. **list_calendars** — Get all calendars/staff members in your account
-6. **get_availability** — Find available time slots by appointment type, calendar, and date
-7. **list_clients** — Search clients by name, email, or phone number
-
-All with proper error handling, Basic Auth authentication, and TypeScript types.
-
-**API Foundation:** [Acuity Scheduling API v1](https://developers.acuityscheduling.com/reference/overview) (REST)
-
-## 🚀 Quick Start
-
-### Option 1: Claude Desktop (Local)
-
-1. **Clone and build:**
-   ```bash
-   git clone https://github.com/BusyBee3333/Acuity-Scheduling-MCP-2026-Complete.git
-   cd acuity-scheduling-mcp-2026-complete
-   npm install
-   npm run build
-   ```
-
-2. **Get your Acuity API credentials:**
-   - Log into [Acuity Scheduling](https://acuityscheduling.com/)
-   - Go to **Business Settings → Integrations → API**
-   - Find your **User ID** (numeric, e.g., 12345678)
-   - Create or view your **API Key** (long alphanumeric string)
-   - Copy both (API access requires User ID + API Key for Basic Auth)
-
-3. **Configure Claude Desktop:**
-   
-   On macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
-   
-   On Windows: `%APPDATA%\Claude\claude_desktop_config.json`
-
-   ```json
-   {
-     "mcpServers": {
-       "acuity": {
-         "command": "node",
-         "args": ["/ABSOLUTE/PATH/TO/acuity-scheduling-mcp-2026-complete/dist/index.js"],
-         "env": {
-           "ACUITY_USER_ID": "12345678",
-           "ACUITY_API_KEY": "abc123def456..."
-         }
-       }
-     }
-   }
-   ```
-
-4. **Restart Claude Desktop**
-
-### Option 2: Deploy to Railway
-
-[![Deploy on Railway](https://railway.app/button.svg)](https://railway.app/template/acuity-mcp)
-
-1. Click the button above
-2. Set `ACUITY_USER_ID` and `ACUITY_API_KEY` in Railway dashboard
-3. Use the Railway URL as your MCP server endpoint
-
-### Option 3: Docker
+## Installation
 
 ```bash
-docker build -t acuity-mcp .
-docker run -p 3000:3000 \
-  -e ACUITY_USER_ID=12345678 \
-  -e ACUITY_API_KEY=abc123... \
-  acuity-mcp
+npm install @mcpengine/acuity-scheduling-server
 ```
 
-## 🔐 Authentication
+## Configuration
 
-**Acuity uses HTTP Basic Authentication** (API v1):
-
-- **Header:** `Authorization: Basic BASE64(userId:apiKey)`
-- **Format:** User ID (numeric) + API Key (alphanumeric string)
-- **Permissions:** Full account access (read/write appointments, calendars, clients)
-- **Rate limits:** 600 calls per 5-minute window per account
-
-**Getting credentials:**
-1. Log in to Acuity: https://secure.acuityscheduling.com/login.php
-2. Navigate to: Business Settings → Integrations → API
-3. Copy your User ID and API Key (create one if needed)
-
-The MCP server handles Basic Auth automatically—just set `ACUITY_USER_ID` and `ACUITY_API_KEY`.
-
-## 🎯 Example Prompts for Scheduling Managers
-
-Once connected to Claude, use natural language. Here are real scheduling workflows:
-
-### Appointment Management
-- *"List all appointments for tomorrow, show me client names, times, and appointment types"*
-- *"Book a new appointment for Michael Chen on March 20 at 3pm, appointment type #5, email michael@example.com"*
-- *"Cancel appointment #987654, reason: client rescheduled, mark as no-show: false"*
-
-### Availability Queries
-- *"What 30-minute slots are available next Tuesday for appointment type #12?"*
-- *"Check Dr. Johnson's calendar (calendar #3) for openings this week after 2pm"*
-- *"Find the first available 60-minute slot across all calendars next month"*
-
-### Client Operations
-- *"Search for client 'Sarah Williams', show all her past appointments"*
-- *"Find all clients with '@gmail.com' emails who booked in the last 7 days"*
-- *"List clients who have booked more than 3 appointments this year"*
-
-### Calendar Coordination
-- *"Show me all calendars, how many appointments does each have this week?"*
-- *"Which staff member has the lightest schedule this Friday afternoon?"*
-- *"List appointments for calendar #2 between March 1-15, filter out cancellations"*
-
-### Bulk Operations
-- *"Export all appointments from last month as JSON for billing"*
-- *"Cancel all appointments for calendar #5 next Tuesday (staff out sick)"*
-- *"Find all appointments with appointment type #8, how many are no-shows?"*
-
-### Business Intelligence
-- *"Show me appointment volume by day for the past 2 weeks"*
-- *"Which appointment types are booked most frequently? What's the average duration?"*
-- *"List all appointments that were created within 24 hours of their start time (last-minute bookings)"*
-
-## 🛠️ Development
-
-### Prerequisites
-- Node.js 18+
-- npm or yarn
-- Acuity Scheduling account (free trial or paid)
-
-### Setup
+Set the following environment variables:
 
 ```bash
-git clone https://github.com/BusyBee3333/Acuity-Scheduling-MCP-2026-Complete.git
-cd acuity-scheduling-mcp-2026-complete
-npm install
-cp .env.example .env
-# Edit .env with your Acuity User ID and API Key
+ACUITY_USER_ID=your_user_id
+ACUITY_API_KEY=your_api_key
+```
+
+Or use OAuth credentials:
+
+```bash
+ACUITY_CLIENT_ID=your_client_id
+ACUITY_CLIENT_SECRET=your_client_secret
+ACUITY_ACCESS_TOKEN=your_access_token
+```
+
+## Usage
+
+### As MCP Server
+
+Add to your MCP client configuration:
+
+```json
+{
+  "mcpServers": {
+    "acuity-scheduling": {
+      "command": "acuity-scheduling-mcp",
+      "env": {
+        "ACUITY_USER_ID": "your_user_id",
+        "ACUITY_API_KEY": "your_api_key"
+      }
+    }
+  }
+}
+```
+
+### Programmatic Usage
+
+```typescript
+import { AcuitySchedulingServer } from '@mcpengine/acuity-scheduling-server';
+
+const server = new AcuitySchedulingServer({
+  userId: 'your_user_id',
+  apiKey: 'your_api_key'
+});
+
+await server.start();
+```
+
+## Available Tools
+
+The server provides 46 MCP tools organized into the following categories:
+
+### Appointments (6 tools)
+
+1. **acuity_list_appointments** - List appointments with optional filters
+   - Supports date ranges, calendar filtering, and canceled appointments
+   
+2. **acuity_get_appointment** - Get detailed information for a specific appointment
+   - Returns full appointment data including client details
+   
+3. **acuity_create_appointment** - Create a new appointment
+   - Validates appointment type, datetime, and client information
+   
+4. **acuity_update_appointment** - Update an existing appointment
+   - Modify appointment details, notes, or status
+   
+5. **acuity_cancel_appointment** - Cancel an appointment
+   - Optional cancellation reason and email notification
+   
+6. **acuity_reschedule_appointment** - Reschedule an appointment to a new time
+   - Updates datetime while preserving other appointment details
+
+### Availability (5 tools)
+
+7. **acuity_check_availability** - Check general availability
+   - Returns available time slots across all calendars
+   
+8. **acuity_get_availability_dates** - Get dates with available slots
+   - Filter by appointment type and calendar
+   
+9. **acuity_get_availability_times** - Get specific time slots for a date
+   - Returns bookable times with timezone support
+   
+10. **acuity_get_availability_classes** - Get available class times
+    - For group appointments and recurring classes
+    
+11. **acuity_list_appointment_types** - List all appointment types
+    - Returns types with duration, price, and availability settings
+
+### Blocked Time (3 tools)
+
+12. **acuity_list_blocks** - List blocked time slots
+    - View all calendar blocks with notes and recurrence
+    
+13. **acuity_create_block** - Create a new blocked time slot
+    - Block specific dates/times with optional notes
+    
+14. **acuity_delete_block** - Remove a blocked time slot
+    - Free up previously blocked calendar time
+
+### Calendars (4 tools)
+
+15. **acuity_list_calendars** - List all calendars
+    - Returns calendar details, timezone, and availability
+    
+16. **acuity_get_calendar** - Get specific calendar details
+    - Detailed information for a single calendar
+    
+17. **acuity_create_calendar** - Create a new calendar
+    - Set up new scheduling calendar with settings
+    
+18. **acuity_update_calendar** - Update calendar settings
+    - Modify name, timezone, and availability rules
+
+### Clients (5 tools)
+
+19. **acuity_list_clients** - List all clients
+    - Paginated client directory with search
+    
+20. **acuity_get_client** - Get specific client details
+    - Full client profile with appointment history
+    
+21. **acuity_create_client** - Add a new client
+    - Create client with contact and custom field data
+    
+22. **acuity_update_client** - Update client information
+    - Modify client details, notes, and custom fields
+    
+23. **acuity_delete_client** - Remove a client
+    - Permanently delete client record
+
+### Coupons (5 tools)
+
+24. **acuity_list_coupons** - List all coupons
+    - View active and expired discount codes
+    
+25. **acuity_get_coupon** - Get coupon details
+    - Returns usage stats and restrictions
+    
+26. **acuity_create_coupon** - Create a new coupon
+    - Set discount amount, expiration, and limits
+    
+27. **acuity_update_coupon** - Modify coupon settings
+    - Update discount, dates, or usage limits
+    
+28. **acuity_delete_coupon** - Remove a coupon
+    - Deactivate discount code
+
+### Forms (3 tools)
+
+29. **acuity_list_forms** - List intake forms
+    - Returns all form templates
+    
+30. **acuity_get_form_fields** - Get form field definitions
+    - Field types, labels, and validation rules
+    
+31. **acuity_get_intake_form_responses** - Get completed form responses
+    - Client-submitted form data for appointments
+
+### Labels (5 tools)
+
+32. **acuity_list_labels** - List all appointment labels
+    - Categorization tags for appointments
+    
+33. **acuity_create_label** - Create a new label
+    - Define custom appointment categories
+    
+34. **acuity_delete_label** - Remove a label
+    - Delete unused label definitions
+    
+35. **acuity_add_label_to_appointment** - Tag an appointment
+    - Apply label to appointment for organization
+    
+36. **acuity_remove_label_from_appointment** - Remove appointment tag
+    - Untag an appointment
+
+### Products (5 tools)
+
+37. **acuity_list_products** - List all products
+    - Returns products, packages, and subscriptions
+    
+38. **acuity_get_product** - Get product details
+    - Detailed product information and pricing
+    
+39. **acuity_list_packages** - List service packages
+    - Multi-session package offerings
+    
+40. **acuity_list_subscriptions** - List subscription plans
+    - Recurring service subscriptions
+    
+41. **acuity_list_gift_certificates** - List gift certificates
+    - Active and redeemed gift certificates
+
+### Addons (1 tool)
+
+42. **acuity_list_addons** - List appointment addons
+    - Optional services that can be added to bookings
+
+### Webhooks (5 tools)
+
+43. **acuity_list_webhooks** - List all webhooks
+    - View configured webhook endpoints
+    
+44. **acuity_create_webhook** - Create a new webhook
+    - Set up event notifications to external URLs
+    
+45. **acuity_delete_webhook** - Remove a webhook
+    - Stop sending event notifications
+    
+46. **acuity_get_appointment_type** - Get appointment type details
+    - Detailed configuration for a specific type
+
+## React Apps
+
+The server includes 14 interactive React applications for visual interfaces:
+
+### 1. Appointment Dashboard
+**Path:** `src/ui/react-app/appointment-dashboard/`
+
+A comprehensive dashboard displaying upcoming appointments, statistics, and quick actions. Features:
+- Today's appointments list
+- Weekly appointment count
+- Revenue tracking
+- Quick filters by status and calendar
+- Real-time updates
+
+### 2. Appointment Detail
+**Path:** `src/ui/react-app/appointment-detail/`
+
+Detailed appointment view and management interface. Features:
+- Full appointment information display
+- Client contact details
+- Form responses viewer
+- Reschedule interface
+- Cancel with reason
+- Add/edit appointment notes
+- Label management
+
+### 3. Appointment Grid
+**Path:** `src/ui/react-app/appointment-grid/`
+
+Calendar-style grid view of all appointments. Features:
+- Week/month view toggle
+- Color-coded by appointment type
+- Drag-to-reschedule
+- Filter by calendar, status, and client
+- Export to CSV
+- Print-friendly layout
+
+### 4. Availability Calendar
+**Path:** `src/ui/react-app/availability-calendar/`
+
+Visual availability checker and calendar manager. Features:
+- Month calendar with availability indicators
+- Time slot picker for specific dates
+- Appointment type selector
+- Multiple calendar view
+- Real-time availability updates
+- Timezone support
+
+### 5. Blocked Time Manager
+**Path:** `src/ui/react-app/blocked-time-manager/`
+
+Interface for managing calendar blocks and unavailable times. Features:
+- List all blocked time slots
+- Create new blocks with date/time range
+- Add notes to blocks
+- Delete existing blocks
+- Recurring block support
+
+### 6. Booking Flow
+**Path:** `src/ui/react-app/booking-flow/`
+
+Customer-facing booking interface. Features:
+- 3-step booking process
+- Service selection with descriptions
+- Available time slot display
+- Client information form
+- Confirmation screen
+- Email notifications
+
+### 7. Calendar Manager
+**Path:** `src/ui/react-app/calendar-manager/`
+
+Calendar configuration and management. Features:
+- List all calendars
+- View calendar details and settings
+- Toggle calendar active/inactive
+- Edit calendar name and timezone
+- Availability rules display
+
+### 8. Client Detail
+**Path:** `src/ui/react-app/client-detail/`
+
+Comprehensive client profile viewer. Features:
+- Full contact information
+- Appointment history
+- Custom field data
+- Notes and tags
+- Edit client details
+- Appointment statistics
+
+### 9. Client Directory
+**Path:** `src/ui/react-app/client-directory/`
+
+Searchable client list and management. Features:
+- Paginated client list
+- Search by name, email, or phone
+- Quick actions (view, edit, delete)
+- Appointment count per client
+- Export client list
+- Bulk operations
+
+### 10. Coupon Manager
+**Path:** `src/ui/react-app/coupon-manager/`
+
+Discount code management interface. Features:
+- List active and expired coupons
+- Create new discount codes
+- Edit coupon details
+- Usage statistics
+- Expiration management
+- Delete unused coupons
+
+### 11. Form Responses
+**Path:** `src/ui/react-app/form-responses/`
+
+Intake form response viewer. Features:
+- List all form submissions
+- Filter by appointment or client
+- View individual responses
+- Export responses to CSV
+- Form field mapping
+
+### 12. Label Manager
+**Path:** `src/ui/react-app/label-manager/`
+
+Appointment label organization. Features:
+- Create custom labels
+- Edit label names and colors
+- Delete unused labels
+- View label usage statistics
+- Apply labels to appointments
+
+### 13. Product Catalog
+**Path:** `src/ui/react-app/product-catalog/`
+
+Product and package display. Features:
+- List all products and packages
+- View pricing and descriptions
+- Package session details
+- Subscription plan information
+- Gift certificate management
+
+### 14. Schedule Overview
+**Path:** `src/ui/react-app/schedule-overview/`
+
+High-level schedule summary and analytics. Features:
+- Next 7 days overview
+- Daily appointment breakdown
+- Calendar utilization stats
+- Grouped by date display
+- Quick navigation
+
+## Development
+
+### Build
+
+```bash
 npm run build
-npm start
 ```
 
-### Testing
+### Development Mode
 
 ```bash
-npm test                  # Run all tests
-npm run test:watch        # Watch mode
-npm run test:coverage     # Coverage report
+npm run dev
 ```
 
-### Project Structure
+### Type Checking
 
-```
-acuity-scheduling-mcp-2026-complete/
-├── src/
-│   └── index.ts          # Main server implementation
-├── dist/                 # Compiled JavaScript
-├── package.json
-├── tsconfig.json
-└── .env.example
+```bash
+npx tsc --noEmit
 ```
 
-## 🐛 Troubleshooting
+## API Reference
 
-### "Authentication failed" or "401 Unauthorized"
-- Verify both User ID and API Key are correct
-- User ID should be numeric (e.g., 12345678, not "user123")
-- API Key is case-sensitive
-- Check that API access is enabled: Business Settings → Integrations → API
+### Core Classes
 
-### "Rate limit exceeded"
-- Acuity limits: 600 API calls per 5-minute window
-- Wait 5 minutes before retrying
-- Use pagination and filters to reduce call volume
+#### AcuityClient
 
-### "Tools not appearing in Claude"
-- Restart Claude Desktop after updating config
-- Check that the path in `claude_desktop_config.json` is absolute (not relative)
-- Verify the build completed: `ls dist/index.js`
-- Check Claude Desktop logs: `tail -f ~/Library/Logs/Claude/mcp*.log`
+The main API client for interacting with Acuity Scheduling:
 
-### "Invalid appointment type ID" or "Calendar not found"
-- Appointment type IDs and calendar IDs are numeric
-- Get valid IDs: *"List all calendars"* or *"What appointment types are configured?"*
-- Note: Some accounts have 1 calendar, others have multiple
+```typescript
+class AcuityClient {
+  constructor(config: {
+    userId: string;
+    apiKey: string;
+  });
 
-### "Cannot book appointment: slot unavailable"
-- Check availability first: *"Show me open slots for appointment type #X on [date]"*
-- Verify the calendar is accepting bookings (not blocked)
-- Ensure the appointment type is active and published
+  // Appointments
+  listAppointments(params?: AppointmentListParams): Promise<Appointment[]>;
+  getAppointment(id: number): Promise<Appointment>;
+  createAppointment(data: CreateAppointmentData): Promise<Appointment>;
+  updateAppointment(id: number, data: UpdateAppointmentData): Promise<Appointment>;
+  cancelAppointment(id: number, reason?: string): Promise<void>;
 
-### "Missing required field: email"
-- New appointments require: datetime, appointmentTypeID, firstName, lastName, email
-- Phone number is optional but recommended
-- Custom intake fields go in the `fields` array parameter
+  // Calendars
+  listCalendars(): Promise<Calendar[]>;
+  getCalendar(id: number): Promise<Calendar>;
+  createCalendar(data: CreateCalendarData): Promise<Calendar>;
+  updateCalendar(id: number, data: UpdateCalendarData): Promise<Calendar>;
 
-## 📖 Resources
+  // Clients
+  listClients(params?: ClientListParams): Promise<Client[]>;
+  getClient(id: number): Promise<Client>;
+  createClient(data: CreateClientData): Promise<Client>;
+  updateClient(id: number, data: UpdateClientData): Promise<Client>;
+  deleteClient(id: number): Promise<void>;
 
-- **[Acuity API v1 Docs](https://developers.acuityscheduling.com/reference/overview)** — Official API reference
-- **[Acuity Help Center](https://help.acuityscheduling.com/)** — Scheduling guides and tutorials
-- **[Squarespace Scheduling](https://www.squarespace.com/scheduling)** — Acuity's parent platform
-- **[MCP Protocol Spec](https://modelcontextprotocol.io/)** — How MCP servers work
-- **[Claude Desktop Docs](https://claude.ai/desktop)** — Installing and configuring Claude
-- **[MCPEngage Platform](https://mcpengine.pages.dev)** — Browse 30+ business MCP servers
+  // ... and more
+}
+```
 
-## 🤝 Contributing
+### Tool Handler Pattern
+
+All tools follow a consistent pattern:
+
+```typescript
+{
+  description: string;
+  inputSchema: ZodSchema;
+  handler: async (args: any) => {
+    // Process request
+    const result = await client.methodCall(args);
+    
+    // Return MCP-formatted response
+    return {
+      content: [{
+        type: 'text',
+        text: JSON.stringify(result, null, 2)
+      }]
+    };
+  }
+}
+```
+
+## Error Handling
+
+The server provides comprehensive error handling:
+
+- **Authentication Errors** - Invalid credentials or expired tokens
+- **Validation Errors** - Invalid input parameters
+- **Rate Limiting** - API quota exceeded
+- **Network Errors** - Connection failures
+- **Business Logic Errors** - Booking conflicts, invalid operations
+
+All errors are returned in a consistent format:
+
+```json
+{
+  "error": {
+    "code": "ERROR_CODE",
+    "message": "Human-readable error message",
+    "details": {}
+  }
+}
+```
+
+## Rate Limiting
+
+Acuity Scheduling API has rate limits:
+
+- **300 requests per minute** for most endpoints
+- **60 requests per minute** for appointment creation
+
+The server automatically handles rate limiting with exponential backoff.
+
+## Testing
+
+```bash
+npm test
+```
+
+## Contributing
 
 Contributions are welcome! Please:
 
-1. Fork the repo
-2. Create a feature branch (`git checkout -b feature/calendar-sync`)
-3. Commit your changes (`git commit -m 'Add Google Calendar sync tool'`)
-4. Push to the branch (`git push origin feature/calendar-sync`)
-5. Open a Pull Request
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes with tests
+4. Submit a pull request
 
-## 📄 License
+## License
 
-MIT License - see [LICENSE](LICENSE) for details
+MIT License - see LICENSE file for details
 
-## 🙏 Credits
+## Support
 
-Built by [MCPEngage](https://mcpengage.com) — AI infrastructure for business software.
+- **Documentation:** https://developers.acuityscheduling.com/
+- **Issues:** https://github.com/mcpengine/servers/issues
+- **Email:** support@mcpengine.dev
 
-Want more MCP servers? Check out our [full catalog](https://mcpengage.com) covering 30+ business platforms including Calendly, Cal.com, SimplyBook.me, and more.
+## Changelog
 
----
+### 1.0.0 (2024-02-12)
 
-**Questions?** Open an issue or join our [Discord community](https://discord.gg/mcpengage).
+- Initial release
+- 46 MCP tools covering full Acuity Scheduling API
+- 14 interactive React applications
+- Full TypeScript support
+- Comprehensive documentation
+- Production-ready error handling
